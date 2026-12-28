@@ -59,7 +59,7 @@ public class PGNParser {
 
     private String[] splitLineIntoKeyAndAttributes(String line) {
         String[] parts = line.split(" ", 2);
-        String key = parts[0].substring(1, parts[0].length());
+        String key = parts[0].substring(1);
         String attributes = parts[1].substring(1, parts[1].length() - 2);
         return new String[]{key, attributes};
     }
@@ -90,25 +90,25 @@ public class PGNParser {
         return finalString.toString();
     }
 
-    public String[] splitMoveIntoSegments(String entry)  {
+    public String[] splitMoveIntoSegments(String entry) {
         //e4 Qe4xd5 gxf3
         entry = entry.replace("+", "");
         entry = entry.replace("#", "");
 
         String castling = "";
-        if(entry.equals("O-O")) {
+        if (entry.equals("O-O")) {
             castling = "kingside";
-        } else if(entry.equals("O-O-O")) {
+        } else if (entry.equals("O-O-O")) {
             castling = "queenside";
         }
 
         char fig;
 
-        char TS1 = entry.charAt(entry.length()-2);
-        char TS2 = entry.charAt(entry.length()-1);
-        entry = entry.substring(0, entry.length()-2);
+        char TS1 = entry.charAt(entry.length() - 2);
+        char TS2 = entry.charAt(entry.length() - 1);
+        entry = entry.substring(0, entry.length() - 2);
 
-        if(!entry.isEmpty() && Character.isUpperCase(entry.charAt(0))) {
+        if (!entry.isEmpty() && Character.isUpperCase(entry.charAt(0))) {
             fig = entry.charAt(0);
             entry = entry.substring(1);
         } else {
@@ -119,7 +119,7 @@ public class PGNParser {
 
         //0 figure, 1 target, 2 identifier, 3 castling
 
-        if(!castling.isEmpty()) {
+        if (!castling.isEmpty()) {
             fig = 'K';
             TS1 = ' ';
             TS2 = ' ';
@@ -128,7 +128,7 @@ public class PGNParser {
 
         String[] move = new String[4];
         move[0] = "" + fig;
-        move[1] = "" + TS1 + "" + TS2;
+        move[1] = "" + TS1 + TS2;
         move[2] = identifier;
         move[3] = castling;
         return move;

@@ -26,7 +26,7 @@ public class BoardPanel extends JPanel {
     private int mouseX;
     private int mouseY;
     private int revertIndex;
-    private boolean PGN = false;
+    private final boolean PGN = false;
     Image boardImage;
     ImageIcon boardIcon;
     private boolean moveUndone = false;
@@ -40,40 +40,15 @@ public class BoardPanel extends JPanel {
         setPreferredSize(new Dimension(CANVAS_SIZE, CANVAS_SIZE));
         setMovePanel(movePanel);
     }
-
-    /**
-     * Sets the game object for this instance.
-     *
-     * @param  game  the game object to be set
-     */
-    public void setGame (Game game) {
+    public void setGame(Game game) {
         this.game = game;
     }
-
-    /**
-     * Sets the move panel for this object.
-     *
-     * @param  movePanel  the move panel to be set
-     */
     public void setMovePanel(MovePanel movePanel) {
         this.movePanel = movePanel;
     }
-
-    /**
-     * Updates the move list by calling the `updateGameLog` method of the `movePanel`
-     * object, passing in the `gameLog` obtained from the `game` object.
-     *
-     * @return None
-     */
     public void updateMoveList() {
         movePanel.updateGameLog(game.getGameLog());
     }
-
-    /**
-     * Paints the component using the specified Graphics object.
-     *
-     * @param  g  the Graphics object used for painting
-     */
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         if (boardIcon.getIconWidth() != -1) {
@@ -83,66 +58,42 @@ public class BoardPanel extends JPanel {
         }
         updateMoveList();
         drawFigures(g);
-        if(clicked) {
+        if (clicked) {
             highlightSelection(g);
-            if(game.getSelectedFigure() != null) {
+            if (game.getSelectedFigure() != null) {
                 showLegalMoves(g);
                 showCheckMoves(g);
             }
         }
-        if(moveUndone) {
+        if (moveUndone) {
             highlightLastSquare(g);
             moveUndone = false;
         }
     }
-
-    /**
-     * Renders the check moves on the graphics object.
-     *
-     * @param  g   the graphics object to render on
-     */
     private void showCheckMoves(Graphics g) {
-        MovementArray checkMoveArray = game.getMovementHandler().kingInCheckArray(game.getChessBoard(),game.getSelectedFigure(), game.getCurrentHalfMove(), game.getGameLog());
+        MovementArray checkMoveArray = game.getMovementHandler().kingInCheckArray(game.getChessBoard(), game.getSelectedFigure(), game.getCurrentHalfMove(), game.getGameLog());
         for (int kingInCheckIndex = 0; kingInCheckIndex < game.getChessBoard().getLength(); kingInCheckIndex++) {
             if (!checkMoveArray.moveAtIndexAllowed(kingInCheckIndex)) {
                 g.setColor(Color.RED);
-                g.drawRect(coordinateHelper.convertIndextoOpticalX(kingInCheckIndex)+ ((TILE_SIZE - MOVE_INDICATOR_SIZE) / 2),coordinateHelper.convertIndextoOpticalY(kingInCheckIndex)+ ((TILE_SIZE - MOVE_INDICATOR_SIZE) / 2), MOVE_INDICATOR_SIZE, MOVE_INDICATOR_SIZE);
+                g.drawRect(coordinateHelper.convertIndextoOpticalX(kingInCheckIndex) + ((TILE_SIZE - MOVE_INDICATOR_SIZE) / 2), coordinateHelper.convertIndextoOpticalY(kingInCheckIndex) + ((TILE_SIZE - MOVE_INDICATOR_SIZE) / 2), MOVE_INDICATOR_SIZE, MOVE_INDICATOR_SIZE);
             }
         }
     }
-
-    /**
-     * Displays the legal moves on the chessboard.
-     *
-     * @param  g  the Graphics object to draw the legal moves
-     */
     private void showLegalMoves(Graphics g) {
         for (int legalMoveIndex = 0; legalMoveIndex < game.getChessBoard().getLength(); legalMoveIndex++) {
             if (game.getLegalMoveArray().moveAtIndexAllowed(legalMoveIndex)) {
                 g.setColor(new Color(0x79D221));
-                g.drawRect(coordinateHelper.convertIndextoOpticalX(legalMoveIndex)+ ((TILE_SIZE - MOVE_INDICATOR_SIZE) / 2),coordinateHelper.convertIndextoOpticalY(legalMoveIndex)+ ((TILE_SIZE - MOVE_INDICATOR_SIZE) / 2), MOVE_INDICATOR_SIZE, MOVE_INDICATOR_SIZE);
+                g.drawRect(coordinateHelper.convertIndextoOpticalX(legalMoveIndex) + ((TILE_SIZE - MOVE_INDICATOR_SIZE) / 2), coordinateHelper.convertIndextoOpticalY(legalMoveIndex) + ((TILE_SIZE - MOVE_INDICATOR_SIZE) / 2), MOVE_INDICATOR_SIZE, MOVE_INDICATOR_SIZE);
             }
         }
     }
-
-    /**
-     * Draws all the figures on the chessboard.
-     *
-     * @param  g  the graphics object to draw the figures on
-     */
     private void drawFigures(Graphics g) {
         for (int i = 0; i < game.getChessBoard().getLength(); i++) {
             if (game.getChessBoard().getFigureAtIndex(i) != null) {
-                g.drawImage(game.getChessBoard().getFigureAtIndex(i).getSprite(), game.getChessBoard().getFigureAtIndex(i).getSpriteX(),game.getChessBoard().getFigureAtIndex(i).getSpriteY(), this);
+                g.drawImage(game.getChessBoard().getFigureAtIndex(i).getSprite(), game.getChessBoard().getFigureAtIndex(i).getSpriteX(), game.getChessBoard().getFigureAtIndex(i).getSpriteY(), this);
             }
         }
     }
-
-    /**
-     * Draws the board tiles using the given Graphics object.
-     *
-     * @param  g  the Graphics object used for drawing
-     */
     private void drawBoardTiles(Graphics g) {
         for (int x = 0; x < BOARD_LENGTH; x++) {
             for (int y = 0; y < BOARD_LENGTH; y++) {
@@ -155,25 +106,13 @@ public class BoardPanel extends JPanel {
             }
         }
     }
-
-    /**
-     * Highlights the last square on the game board.
-     *
-     * @param  g  the graphics object used for drawing
-     */
     private void highlightLastSquare(Graphics g) {
         g.setColor(Color.BLUE);
         int squareIndex = coordinateHelper.convertXYtoIndex(getGameLog().getOldXfromEntry(getGameLog().getEntryAt(revertIndex)), getGameLog().getOldYfromEntry(getGameLog().getEntryAt(revertIndex)));
-        g.drawRect(coordinateHelper.convertIndextoOpticalX(squareIndex)+ ((TILE_SIZE - MOVE_INDICATOR_SIZE) / 2),coordinateHelper.convertIndextoOpticalY(squareIndex)+ ((TILE_SIZE - MOVE_INDICATOR_SIZE) / 2), MOVE_INDICATOR_SIZE, MOVE_INDICATOR_SIZE);
+        g.drawRect(coordinateHelper.convertIndextoOpticalX(squareIndex) + ((TILE_SIZE - MOVE_INDICATOR_SIZE) / 2), coordinateHelper.convertIndextoOpticalY(squareIndex) + ((TILE_SIZE - MOVE_INDICATOR_SIZE) / 2), MOVE_INDICATOR_SIZE, MOVE_INDICATOR_SIZE);
     }
 
     private class BoardMouseListener extends MouseAdapter {
-
-        /**
-         * Handles the mouse click event.
-         *
-         * @param  e  the MouseEvent object representing the click event
-         */
         public void mouseClicked(MouseEvent e) {
             mouseX = e.getX();
             mouseY = e.getY();
@@ -186,12 +125,6 @@ public class BoardPanel extends JPanel {
             }
         }
     }
-
-    /**
-     * Runs the first click event.
-     *
-     * @return None
-     */
     private void runFirstClick() {
         int targetIndex = coordinateHelper.convertOpticalXYtoIndex(mouseX, mouseY);
         if (game.getChessBoard().getFigureAtIndex(targetIndex) != null) {
@@ -201,61 +134,32 @@ public class BoardPanel extends JPanel {
             repaint();
         }
     }
-
-    /**
-     * Highlights the selected figure on the graphics.
-     *
-     * @param  g  the Graphics object to draw on
-     */
     private void highlightSelection(Graphics g) {
         g.setColor(Color.BLUE);
-        if(game.getSelectedFigure() != null) {
+        if (game.getSelectedFigure() != null) {
             g.drawRect(game.getSelectedFigure().getOpticalX(), game
                     .getSelectedFigure().getOpticalY(), TILE_SIZE, TILE_SIZE);
         }
     }
-
-    /**
-     * Perform the actions associated with the second click event.
-     *
-     * @return           none
-     */
     private void runSecondClick() {
         int targetIndex = coordinateHelper.convertOpticalXYtoIndex(mouseX, mouseY);
-        if(game.getSelectedFigure() != null) {
+        if (game.getSelectedFigure() != null) {
             game.makeMove(targetIndex);
             updateMoveList();
         }
         setCanvasForNextTurn();
     }
-
-    /**
-     * Resets the canvas for the next turn.
-     *
-     */
     private void setCanvasForNextTurn() {
         game.setSelectedFigureToNull();
         clicked = false;
         repaint();
     }
-
-    /**
-     * Reverts the game to a previous move at the specified index.
-     *
-     * @param  index  the index of the move to revert to
-     */
     public void revertToMove(int index) {
         game.revertToMove(index);
         revertIndex = index;
         moveUndone = true;
         repaint();
     }
-
-    /**
-     * Retrieves the game log.
-     *
-     * @return  the game log
-     */
     public GameLog getGameLog() {
         return game.getGameLog();
     }
